@@ -1,8 +1,8 @@
 import { and, asc, eq, ne } from "drizzle-orm";
 import { notFound } from "next/navigation";
 import { ActionForm } from "@/components/action-form";
-import { AutoRefresh } from "@/components/auto-refresh";
 import { Chat } from "@/components/chat";
+import { LiveUpdates } from "@/components/live-updates";
 import { Wheel } from "@/components/wheel";
 import { WishList } from "@/components/wish-list";
 import { db } from "@/db/client";
@@ -61,6 +61,7 @@ export default async function PlayerPage({ params }: PageProps<"/j/[token]">) {
           Te invitaron a jugar amigo secreto en {game.name}. El link quedará asociado a este
           dispositivo, así que entra desde el que vayas a usar siempre.
         </p>
+        <LiveUpdates signal={0} poll={false} />
         <ActionForm action={enter.bind(null, token)} submit="Entrar" />
       </>
     );
@@ -72,10 +73,17 @@ export default async function PlayerPage({ params }: PageProps<"/j/[token]">) {
     asGiver: await getChat(player.id, "giver"),
     asReceiver: await getChat(player.id, "receiver"),
   };
+  const incoming = chats
+    ? [...chats.asGiver, ...chats.asReceiver].filter((message) => !message.mine).length
+    : 0;
   const wheelNames = game.drawnAt && !receiver ? await getOtherNames(player) : [];
 
   return (
     <>
+      <LiveUpdates
+        signal={(game.drawnAt ? 1 : 0) + incoming}
+        poll={!game.drawnAt || Boolean(receiver)}
+      />
       <header className="flex flex-col gap-2">
         <h1>Hola, {player.name}</h1>
         <p className="text-muted">
@@ -113,7 +121,6 @@ export default async function PlayerPage({ params }: PageProps<"/j/[token]">) {
 
       {receiver && chats && (
         <>
-          <AutoRefresh />
           <Chat
             title={`Escríbele a ${receiver.name}`}
             hint="Te verá como “Tu amigo secreto”. No firmes ni des pistas."

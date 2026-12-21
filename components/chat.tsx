@@ -17,7 +17,7 @@ export function Chat({ title, hint, otherName, messages, send }: Props) {
       <p className="text-sm text-muted">{hint}</p>
       {messages.length > 0 && (
         // Reversed column: keeps the scroll pinned to the newest message.
-        <div className="flex max-h-80 flex-col-reverse overflow-y-auto" tabIndex={0} aria-label={title}>
+        <div className="flex max-h-60 flex-col-reverse overflow-y-auto overscroll-contain rounded-lg border border-line p-3 [scrollbar-color:var(--color-muted)_transparent] [scrollbar-width:thin]" tabIndex={0} aria-label={title}>
           <ol className="flex flex-col gap-2">
             {messages.map((message) => (
               <li
