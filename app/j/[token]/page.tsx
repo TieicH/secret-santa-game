@@ -5,6 +5,7 @@ import { Chat } from "@/components/chat";
 import { LiveUpdates } from "@/components/live-updates";
 import { Wheel } from "@/components/wheel";
 import { WishList } from "@/components/wish-list";
+import { Zone } from "@/components/zone";
 import { db } from "@/db/client";
 import { assignments, games, players, wishes } from "@/db/schema";
 import { getChat } from "@/lib/chat";
@@ -92,89 +93,101 @@ export default async function PlayerPage({ params }: PageProps<"/j/[token]">) {
         </p>
       </header>
 
-      <section className="flex flex-col items-start gap-4 rounded-xl bg-pine p-6 text-white">
-        {receiver ? (
-          <>
-            <p>Le regalas a</p>
-            <p className="font-display text-5xl leading-tight break-words">{receiver.name}</p>
-            <div className="w-full rounded-lg bg-card px-4 py-2 text-ink">
-              {receiver.wishes.length > 0 ? (
+      {receiver && chats ? (
+        <Zone tone="pine" label="Tú le regalas a" title={receiver.name}>
+          <div className="flex flex-col gap-3">
+            <h3>La lista de deseos de {receiver.name}</h3>
+            {receiver.wishes.length > 0 ? (
+              <>
+                <p className="text-sm text-muted">Esto es lo que quiere. Elige algo de aquí y aciertas.</p>
                 <WishList items={receiver.wishes} />
-              ) : (
-                <p className="py-2">Todavía no ha puesto nada en su lista. Vuelve más tarde.</p>
-              )}
-            </div>
-          </>
-        ) : game.drawnAt ? (
-          <>
-            <h2>Llegó la hora del sorteo</h2>
-            <p>Que nadie mire tu pantalla. Gira y descubre a quién le regalas.</p>
-            <Wheel names={wheelNames} spin={spin.bind(null, token)} />
-          </>
-        ) : (
-          <>
-            <h2>Todavía no hay sorteo</h2>
-            <p>Mientras tanto, arma tu lista. Vuelve a este link para ver a quién le regalas.</p>
-          </>
-        )}
-      </section>
-
-      {receiver && chats && (
-        <>
+              </>
+            ) : (
+              <p>Todavía no ha puesto nada en su lista. Vuelve más tarde o pregúntale por aquí.</p>
+            )}
+          </div>
           <Chat
-            title={`Escríbele a ${receiver.name}`}
-            hint="Te verá como “Tu amigo secreto”. No firmes ni des pistas."
+            title={`Chat con ${receiver.name}`}
+            hint={`${receiver.name} no sabe que eres tú: te ve como “Tu amigo secreto”. No firmes ni des pistas.`}
+            empty="Sin mensajes todavía. Puedes preguntarle por su talla o qué prefiere."
             otherName={receiver.name}
+            submit={`Enviar a ${receiver.name}`}
             messages={chats.asGiver}
             send={sendMessage.bind(null, token, "giver")}
           />
+        </Zone>
+      ) : (
+        <section className="flex flex-col items-start gap-4 rounded-xl bg-pine p-6 text-white">
+          {game.drawnAt ? (
+            <>
+              <h2>Llegó la hora del sorteo</h2>
+              <p>Que nadie mire tu pantalla. Gira y descubre a quién le regalas.</p>
+              <Wheel names={wheelNames} spin={spin.bind(null, token)} />
+            </>
+          ) : (
+            <>
+              <h2>Todavía no hay sorteo</h2>
+              <p>Mientras tanto, arma tu lista. Vuelve a este link para ver a quién le regalas.</p>
+            </>
+          )}
+        </section>
+      )}
+
+      <Zone tone="berry" label="A ti te regala" title="Tu amigo secreto">
+        {chats && (
           <Chat
-            title="Tu amigo secreto"
-            hint="Habla con quien te regala, sin saber quién es."
-            otherName="Tu amigo secreto"
+            title="Chat con tu amigo secreto"
+            hint="Esta persona sí sabe quién eres. Tú descubrirás quién es el día de la entrega."
+            empty="Sin mensajes todavía. Si te escribe, aparecerá aquí."
+            otherName="tu amigo secreto"
+            submit="Enviar a mi amigo secreto"
             messages={chats.asReceiver}
             send={sendMessage.bind(null, token, "receiver")}
           />
-        </>
-      )}
-
-      <section className="card">
-        <h2>Mi lista de deseos</h2>
-        <p className="text-sm text-muted">Solo la verá la persona que te regala.</p>
-        {myWishes.length > 0 && (
-          <WishList
-            items={myWishes}
-            renderAction={(wish) => (
-              <ActionForm
-                action={removeWish.bind(null, token)}
-                submit="Quitar"
-                variant="link"
-                className="text-sm"
-              >
-                <input type="hidden" name="wishId" value={wish.id} />
-              </ActionForm>
-            )}
-          />
         )}
-        <ActionForm
-          action={addWish.bind(null, token)}
-          submit="Agregar a mi lista"
-          className="flex flex-col items-start gap-3"
-        >
-          <label className="field w-full">
-            Qué te gustaría
-            <input name="text" required maxLength={200} autoComplete="off" />
-          </label>
-          <label className="field w-full">
-            Link (opcional)
-            <input name="url" type="url" maxLength={2000} placeholder="https://" />
-          </label>
-          <label className="field w-full">
-            Talla, color, alergias u otros detalles (opcional)
-            <textarea name="notes" rows={2} maxLength={500} />
-          </label>
-        </ActionForm>
-      </section>
+        <div className="flex flex-col gap-3">
+          <h3>Mi lista de deseos{myWishes.length > 0 && ` (${myWishes.length})`}</h3>
+          <p className="text-sm text-muted">
+            La ven la persona que te regala y quien organiza el juego.
+          </p>
+          {myWishes.length > 0 && (
+            <WishList
+              items={myWishes}
+              renderAction={(wish) => (
+                <ActionForm
+                  action={removeWish.bind(null, token)}
+                  submit="Quitar"
+                  variant="link"
+                  className="text-sm"
+                >
+                  <input type="hidden" name="wishId" value={wish.id} />
+                </ActionForm>
+              )}
+            />
+          )}
+          <details open={myWishes.length === 0} className="rounded-lg bg-paper px-4 py-3">
+            <summary className="cursor-pointer font-medium">Agregar un deseo</summary>
+            <ActionForm
+              action={addWish.bind(null, token)}
+              submit="Agregar a mi lista"
+              className="mt-3 flex flex-col items-start gap-3"
+            >
+              <label className="field w-full">
+                Qué te gustaría
+                <input name="text" required maxLength={200} autoComplete="off" />
+              </label>
+              <label className="field w-full">
+                Link (opcional)
+                <input name="url" type="url" maxLength={2000} placeholder="https://" />
+              </label>
+              <label className="field w-full">
+                Talla, color, alergias u otros detalles (opcional)
+                <textarea name="notes" rows={2} maxLength={500} />
+              </label>
+            </ActionForm>
+          </details>
+        </div>
+      </Zone>
     </>
   );
 }

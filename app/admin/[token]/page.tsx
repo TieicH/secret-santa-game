@@ -1,10 +1,11 @@
-import { asc, count, eq, inArray } from "drizzle-orm";
+import { asc, eq, inArray } from "drizzle-orm";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { ActionForm } from "@/components/action-form";
 import { CopyButton } from "@/components/copy-button";
 import { GameFields } from "@/components/game-fields";
 import { PairsReveal } from "@/components/pairs-reveal";
+import { WishList } from "@/components/wish-list";
 import { db } from "@/db/client";
 import { exclusions, games, players, wishes } from "@/db/schema";
 import { formatDate, formatRange } from "@/lib/format";
@@ -33,13 +34,24 @@ export default async function AdminPage({ params }: PageProps<"/admin/[token]">)
       inviteToken: players.inviteToken,
       sessionHash: players.sessionHash,
       seenAt: players.seenAt,
-      wishCount: count(wishes.id),
     })
     .from(players)
-    .leftJoin(wishes, eq(wishes.playerId, players.id))
     .where(eq(players.gameId, game.id))
-    .groupBy(players.id)
     .orderBy(asc(players.createdAt));
+  const wishRows = await db
+    .select({ wish: wishes })
+    .from(wishes)
+    .innerJoin(players, eq(players.id, wishes.playerId))
+    .where(eq(players.gameId, game.id))
+    .orderBy(asc(wishes.createdAt));
+  const wishesByPlayer = Map.groupBy(
+    wishRows.map((row) => row.wish),
+    (wish) => wish.playerId,
+  );
+  const wishCount = (playerId: string) => {
+    const total = wishesByPlayer.get(playerId)?.length ?? 0;
+    return total === 1 ? "1 deseo" : `${total} deseos`;
+  };
   const pairs = await db
     .select()
     .from(exclusions)
@@ -74,7 +86,7 @@ export default async function AdminPage({ params }: PageProps<"/admin/[token]">)
               const message = `Hola ${player.name}, este es tu link de ${game.name}. Es solo tuyo, no lo compartas: ${invite}`;
               const status = [
                 player.sessionHash ? "Ya entró" : "No ha entrado",
-                player.wishCount === 1 ? "1 deseo" : `${player.wishCount} deseos`,
+                wishCount(player.id),
                 drawn && (player.seenAt ? "vio su resultado" : "no ha visto su resultado"),
               ].filter(Boolean);
               return (
@@ -133,6 +145,38 @@ export default async function AdminPage({ params }: PageProps<"/admin/[token]">)
           </ActionForm>
         )}
       </section>
+
+      {roster.length > 0 && (
+        <section className="card">
+          <h2>Listas de deseos</h2>
+          <p className="text-sm text-muted">Toca un nombre para ver qué pidió.</p>
+          <ul className="divide-y divide-line">
+            {roster.map((player) => {
+              const list = wishesByPlayer.get(player.id);
+              return (
+                <li key={player.id} className="py-3">
+                  {list ? (
+                    <details>
+                      <summary className="cursor-pointer break-words">
+                        <span className="font-medium">{player.name}</span>{" "}
+                        <span className="text-sm text-muted">{wishCount(player.id)}</span>
+                      </summary>
+                      <div className="pt-3">
+                        <WishList items={list} />
+                      </div>
+                    </details>
+                  ) : (
+                    <p className="break-words">
+                      <span className="font-medium">{player.name}</span>{" "}
+                      <span className="text-sm text-muted">todavía no pidió nada</span>
+                    </p>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
 
       {(pairs.length > 0 || (!drawn && roster.length > 1)) && (
         <section className="card">

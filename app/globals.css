@@ -8,12 +8,18 @@
   --color-line: #d5dfd5;
   --color-pine: #1d5a3f;
   --color-berry: #b3243a;
+  --color-accent: var(--accent);
   --font-sans: var(--font-body);
   --font-display: var(--font-heading);
 }
 
 :root {
   color-scheme: light;
+  --accent: #1d5a3f;
+}
+
+.tone-berry {
+  --accent: #b3243a;
 }
 
 @layer base {
@@ -21,7 +27,8 @@
     @apply bg-paper font-sans text-ink;
   }
   h1,
-  h2 {
+  h2,
+  h3 {
     @apply font-display text-balance;
   }
   h1 {
@@ -30,8 +37,11 @@
   h2 {
     @apply text-2xl;
   }
+  h3 {
+    @apply text-xl;
+  }
   :focus-visible {
-    @apply outline-2 outline-offset-2 outline-pine;
+    @apply outline-2 outline-offset-2 outline-accent;
   }
 }
 
@@ -40,10 +50,10 @@
     @apply flex flex-col gap-4 rounded-xl border border-line bg-card p-5;
   }
   .btn {
-    @apply min-h-11 cursor-pointer rounded-lg bg-pine px-5 py-2 font-medium text-white hover:bg-ink disabled:opacity-60;
+    @apply min-h-11 cursor-pointer rounded-lg bg-accent px-5 py-2 font-medium text-white hover:bg-ink disabled:opacity-60;
   }
   .btn-link {
-    @apply cursor-pointer text-left text-pine underline underline-offset-4 hover:text-ink disabled:opacity-60;
+    @apply cursor-pointer text-left text-accent underline underline-offset-4 hover:text-ink disabled:opacity-60;
   }
   .field {
     @apply flex min-w-0 flex-col gap-1 text-sm font-medium;
