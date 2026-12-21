@@ -1,10 +1,12 @@
 "use server";
 
-import { and, eq, inArray } from "drizzle-orm";
+import { and, asc, eq, inArray } from "drizzle-orm";
+import { alias } from "drizzle-orm/pg-core";
 import { refresh } from "next/cache";
+import { redirect } from "next/navigation";
 import { db } from "@/db/client";
 import { assignments, exclusions, games, players } from "@/db/schema";
-import type { ActionState } from "@/lib/action-state";
+import type { ActionState, Pair } from "@/lib/action-state";
 import { draw } from "@/lib/draw";
 import { readGame, readText } from "@/lib/game-input";
 import { createToken } from "@/lib/tokens";
@@ -141,4 +143,22 @@ export async function cancelDraw(token: string) {
     await tx.update(games).set({ drawnAt: null }).where(eq(games.id, game.id));
     return {};
   });
+}
+
+export async function getPairs(token: string): Promise<Pair[]> {
+  const giver = alias(players, "giver");
+  const receiver = alias(players, "receiver");
+  return db
+    .select({ giver: giver.name, receiver: receiver.name })
+    .from(assignments)
+    .innerJoin(giver, eq(giver.id, assignments.giverId))
+    .innerJoin(receiver, eq(receiver.id, assignments.receiverId))
+    .innerJoin(games, eq(games.id, giver.gameId))
+    .where(eq(games.adminToken, token))
+    .orderBy(asc(giver.name));
+}
+
+export async function deleteGame(token: string): Promise<ActionState> {
+  await db.delete(games).where(eq(games.adminToken, token));
+  redirect("/");
 }

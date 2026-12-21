@@ -1,12 +1,13 @@
-import { asc, eq } from "drizzle-orm";
+import { and, asc, eq, ne } from "drizzle-orm";
 import { notFound } from "next/navigation";
 import { ActionForm } from "@/components/action-form";
+import { Wheel } from "@/components/wheel";
 import { WishList } from "@/components/wish-list";
 import { db } from "@/db/client";
 import { assignments, games, players, wishes } from "@/db/schema";
 import { formatDate, formatRange } from "@/lib/format";
 import { getPlayerAccess } from "@/lib/player-session";
-import { addWish, enter, removeWish, reveal } from "./actions";
+import { addWish, enter, removeWish, spin } from "./actions";
 
 const wishesOf = (playerId: string) =>
   db.select().from(wishes).where(eq(wishes.playerId, playerId)).orderBy(asc(wishes.createdAt));
@@ -18,6 +19,15 @@ async function getReceiver(giverId: string) {
     .innerJoin(players, eq(players.id, assignments.receiverId))
     .where(eq(assignments.giverId, giverId));
   return receiver && { name: receiver.name, wishes: await wishesOf(receiver.id) };
+}
+
+async function getOtherNames(player: typeof players.$inferSelect) {
+  const others = await db
+    .select({ name: players.name })
+    .from(players)
+    .where(and(eq(players.gameId, player.gameId), ne(players.id, player.id)))
+    .orderBy(asc(players.name));
+  return others.map((other) => other.name);
 }
 
 export default async function PlayerPage({ params }: PageProps<"/j/[token]">) {
@@ -55,6 +65,7 @@ export default async function PlayerPage({ params }: PageProps<"/j/[token]">) {
 
   const myWishes = await wishesOf(player.id);
   const receiver = game.drawnAt && player.seenAt ? await getReceiver(player.id) : null;
+  const wheelNames = game.drawnAt && !receiver ? await getOtherNames(player) : [];
 
   return (
     <>
@@ -81,13 +92,9 @@ export default async function PlayerPage({ params }: PageProps<"/j/[token]">) {
           </>
         ) : game.drawnAt ? (
           <>
-            <h2>El sorteo ya se hizo</h2>
-            <p>Asegúrate de que nadie esté mirando tu pantalla.</p>
-            <ActionForm
-              action={reveal.bind(null, token)}
-              submit="Ver a quién le regalo"
-              className="[&_.btn]:bg-white [&_.btn]:text-pine"
-            />
+            <h2>Llegó la hora del sorteo</h2>
+            <p>Que nadie mire tu pantalla. Gira y descubre a quién le regalas.</p>
+            <Wheel names={wheelNames} spin={spin.bind(null, token)} />
           </>
         ) : (
           <>

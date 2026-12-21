@@ -52,3 +52,42 @@
     @apply min-h-11 w-full rounded-lg border border-line bg-card px-3 py-2 text-base font-normal;
   }
 }
+
+.pop {
+  animation: pop 600ms cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+
+.confetti {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 8px;
+  height: 12px;
+  animation: confetti 1800ms cubic-bezier(0.1, 0.7, 0.3, 1) both;
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}
+
+@keyframes confetti {
+  from {
+    transform: rotate(var(--angle)) translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: rotate(var(--angle)) translateY(calc(-1 * var(--distance))) rotate(540deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pop {
+    animation: none;
+  }
+  .confetti {
+    display: none;
+  }
+}

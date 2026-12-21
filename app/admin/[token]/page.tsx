@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { ActionForm } from "@/components/action-form";
 import { CopyButton } from "@/components/copy-button";
 import { GameFields } from "@/components/game-fields";
+import { PairsReveal } from "@/components/pairs-reveal";
 import { db } from "@/db/client";
 import { exclusions, games, players, wishes } from "@/db/schema";
 import { formatDate, formatRange } from "@/lib/format";
@@ -11,6 +12,8 @@ import {
   addExclusion,
   addPlayer,
   cancelDraw,
+  deleteGame,
+  getPairs,
   removeExclusion,
   removePlayer,
   resetAccess,
@@ -190,9 +193,9 @@ export default async function AdminPage({ params }: PageProps<"/admin/[token]">)
         {drawn ? (
           <>
             <p>
-              Listo. Cada persona ve su resultado al abrir su link. Aquí no se muestra quién le
-              regala a quién.
+              Listo. Cada persona abre su link y gira la ruleta para descubrir a quién le regala.
             </p>
+            <PairsReveal load={getPairs.bind(null, token)} />
             <ActionForm
               action={cancelDraw.bind(null, token)}
               submit="Anular sorteo"
@@ -226,6 +229,17 @@ export default async function AdminPage({ params }: PageProps<"/admin/[token]">)
           <GameFields game={game} />
         </ActionForm>
       </details>
+
+      <section className="card">
+        <h2>Eliminar juego</h2>
+        <ActionForm
+          action={deleteGame.bind(null, token)}
+          submit="Eliminar juego"
+          confirm="Se borran el juego, los jugadores, sus listas y el sorteo. Todos los links dejan de funcionar y no se puede deshacer."
+          variant="link"
+          className="flex flex-col items-start gap-3"
+        />
+      </section>
     </>
   );
 }

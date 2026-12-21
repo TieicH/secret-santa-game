@@ -5,7 +5,7 @@ import { refresh } from "next/cache";
 import { cookies } from "next/headers";
 import { db } from "@/db/client";
 import { assignments, players, wishes } from "@/db/schema";
-import type { ActionState } from "@/lib/action-state";
+import type { ActionState, SpinResult } from "@/lib/action-state";
 import { readText } from "@/lib/game-input";
 import { getPlayerAccess, sessionCookie } from "@/lib/player-session";
 import { createToken, hashToken } from "@/lib/tokens";
@@ -34,22 +34,22 @@ export async function enter(token: string): Promise<ActionState> {
   return {};
 }
 
-export async function reveal(token: string): Promise<ActionState> {
+export async function spin(token: string): Promise<SpinResult> {
   const access = await getPlayerAccess(token);
   if (access.status !== "granted") return { error: DENIED };
 
-  const [assignment] = await db
-    .select({ giverId: assignments.giverId })
+  const [receiver] = await db
+    .select({ name: players.name })
     .from(assignments)
+    .innerJoin(players, eq(players.id, assignments.receiverId))
     .where(eq(assignments.giverId, access.player.id));
-  if (assignment) {
-    await db
-      .update(players)
-      .set({ seenAt: new Date() })
-      .where(and(eq(players.id, access.player.id), isNull(players.seenAt)));
-  }
-  refresh();
-  return {};
+  if (!receiver) return { error: "El sorteo se anuló. Espera a que lo hagan de nuevo." };
+
+  await db
+    .update(players)
+    .set({ seenAt: new Date() })
+    .where(and(eq(players.id, access.player.id), isNull(players.seenAt)));
+  return receiver;
 }
 
 export async function addWish(token: string, _: ActionState, form: FormData): Promise<ActionState> {
