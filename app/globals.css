@@ -76,6 +76,31 @@
   animation: confetti 1800ms cubic-bezier(0.1, 0.7, 0.3, 1) both;
 }
 
+.twinkle {
+  animation: twinkle 2.4s ease-in-out infinite;
+}
+
+.flake {
+  position: absolute;
+  top: -8px;
+  border-radius: 50%;
+  background: white;
+  opacity: 0.55;
+  animation: fall linear infinite;
+}
+
+@keyframes twinkle {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@keyframes fall {
+  to {
+    transform: translate(var(--drift), calc(100cqh + 16px));
+  }
+}
+
 @keyframes pop {
   from {
     opacity: 0;
@@ -94,9 +119,11 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .pop {
+  .pop,
+  .twinkle {
     animation: none;
   }
+  .flake,
   .confetti {
     display: none;
   }

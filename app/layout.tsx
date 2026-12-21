@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Figtree, Young_Serif } from "next/font/google";
+import { Lights } from "@/components/festive";
 import "./globals.css";
 
 const heading = Young_Serif({ variable: "--font-heading", subsets: ["latin"], weight: "400" });
@@ -16,8 +17,9 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="es" className={`${heading.variable} ${body.variable} antialiased`}>
-      <body>
-        <main className="mx-auto flex max-w-xl flex-col gap-6 px-4 py-10">{children}</main>
+      <body className="relative">
+        <Lights />
+        <main className="mx-auto flex max-w-xl flex-col gap-6 px-4 pt-14 pb-10">{children}</main>
       </body>
     </html>
   );

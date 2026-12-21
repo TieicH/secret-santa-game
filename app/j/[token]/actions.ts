@@ -122,3 +122,28 @@ export async function sendMessage(
   refresh();
   return {};
 }
+
+export async function removeMessage(
+  token: string,
+  role: ChatRole,
+  _: ActionState,
+  form: FormData,
+): Promise<ActionState> {
+  const access = await getPlayerAccess(token);
+  if (access.status !== "granted") return { error: DENIED };
+
+  const threadId = await getThreadId(access.player.id, role);
+  if (threadId) {
+    await db
+      .delete(messages)
+      .where(
+        and(
+          eq(messages.id, readText(form, "messageId", 36)),
+          eq(messages.giverId, threadId),
+          eq(messages.fromGiver, role === "giver"),
+        ),
+      );
+  }
+  refresh();
+  return {};
+}

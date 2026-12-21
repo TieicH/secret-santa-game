@@ -10,9 +10,10 @@ type Props = {
   submit: string;
   messages: ChatMessage[];
   send: (state: ActionState, form: FormData) => Promise<ActionState>;
+  remove: (state: ActionState, form: FormData) => Promise<ActionState>;
 };
 
-export function Chat({ title, hint, empty, otherName, submit, messages, send }: Props) {
+export function Chat({ title, hint, empty, otherName, submit, messages, send, remove }: Props) {
   return (
     <div className="flex flex-col gap-3">
       <h3>{title}</h3>
@@ -40,6 +41,17 @@ export function Chat({ title, hint, empty, otherName, submit, messages, send }: 
                 >
                   {message.body}
                 </p>
+                {message.mine && (
+                  <ActionForm
+                    action={remove}
+                    submit="Borrar"
+                    confirm="Se borra para los dos."
+                    variant="link"
+                    className="flex flex-col items-end gap-1 text-sm"
+                  >
+                    <input type="hidden" name="messageId" value={message.id} />
+                  </ActionForm>
+                )}
               </li>
             ))}
           </ol>

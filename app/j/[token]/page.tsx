@@ -2,6 +2,7 @@ import { and, asc, eq, ne } from "drizzle-orm";
 import { notFound } from "next/navigation";
 import { ActionForm } from "@/components/action-form";
 import { Chat } from "@/components/chat";
+import { Snow } from "@/components/festive";
 import { LiveUpdates } from "@/components/live-updates";
 import { Wheel } from "@/components/wheel";
 import { WishList } from "@/components/wish-list";
@@ -11,7 +12,7 @@ import { assignments, games, players, wishes } from "@/db/schema";
 import { getChat } from "@/lib/chat";
 import { formatDate, formatRange } from "@/lib/format";
 import { getPlayerAccess } from "@/lib/player-session";
-import { addWish, enter, removeWish, sendMessage, spin } from "./actions";
+import { addWish, enter, removeMessage, removeWish, sendMessage, spin } from "./actions";
 
 const wishesOf = (playerId: string) =>
   db.select().from(wishes).where(eq(wishes.playerId, playerId)).orderBy(asc(wishes.createdAt));
@@ -114,10 +115,12 @@ export default async function PlayerPage({ params }: PageProps<"/j/[token]">) {
             submit={`Enviar a ${receiver.name}`}
             messages={chats.asGiver}
             send={sendMessage.bind(null, token, "giver")}
+            remove={removeMessage.bind(null, token, "giver")}
           />
         </Zone>
       ) : (
-        <section className="flex flex-col items-start gap-4 rounded-xl bg-pine p-6 text-white">
+        <section className="relative isolate flex flex-col items-start gap-4 rounded-xl bg-pine p-6 text-white">
+          <Snow />
           {game.drawnAt ? (
             <>
               <h2>Llegó la hora del sorteo</h2>
@@ -143,6 +146,7 @@ export default async function PlayerPage({ params }: PageProps<"/j/[token]">) {
             submit="Enviar a mi amigo secreto"
             messages={chats.asReceiver}
             send={sendMessage.bind(null, token, "receiver")}
+            remove={removeMessage.bind(null, token, "receiver")}
           />
         )}
         <div className="flex flex-col gap-3">
