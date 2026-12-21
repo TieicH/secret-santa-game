@@ -1,6 +1,6 @@
 "use server";
 
-import { and, asc, eq, inArray } from "drizzle-orm";
+import { and, asc, eq, inArray, ne } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
@@ -65,6 +65,24 @@ export async function addPlayer(token: string, _: ActionState, form: FormData) {
       .onConflictDoNothing()
       .returning({ id: players.id });
     return added.length ? {} : { error: `Ya hay alguien llamado ${name}.` };
+  });
+}
+
+export async function renamePlayer(token: string, _: ActionState, form: FormData) {
+  return withGame(token, async (tx, game) => {
+    const playerId = readText(form, "playerId", 36);
+    const name = readText(form, "name", 40);
+    if (!name) return { error: "Escribe un nombre." };
+    const [taken] = await tx
+      .select({ id: players.id })
+      .from(players)
+      .where(and(eq(players.gameId, game.id), eq(players.name, name), ne(players.id, playerId)));
+    if (taken) return { error: `Ya hay alguien llamado ${name}.` };
+    await tx
+      .update(players)
+      .set({ name })
+      .where(and(eq(players.id, playerId), eq(players.gameId, game.id)));
+    return {};
   });
 }
 

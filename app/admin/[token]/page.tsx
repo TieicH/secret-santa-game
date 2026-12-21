@@ -18,6 +18,7 @@ import {
   getPairs,
   removeExclusion,
   removePlayer,
+  renamePlayer,
   resetAccess,
   runDraw,
   setAllowMessageDelete,
@@ -129,6 +130,26 @@ export default async function AdminPage({ params }: PageProps<"/admin/[token]">)
                       </ActionForm>
                     )}
                   </div>
+                  <details key={player.name} className="text-sm">
+                    <summary className="btn-link w-fit">Cambiar nombre</summary>
+                    <ActionForm
+                      action={renamePlayer.bind(null, token)}
+                      submit="Guardar nombre"
+                      className="mt-3 flex flex-col items-start gap-3"
+                    >
+                      <input type="hidden" name="playerId" value={player.id} />
+                      <label className="field w-full">
+                        Nombre nuevo
+                        <input
+                          name="name"
+                          required
+                          maxLength={40}
+                          autoComplete="off"
+                          defaultValue={player.name}
+                        />
+                      </label>
+                    </ActionForm>
+                  </details>
                 </li>
               );
             })}
