@@ -5,6 +5,7 @@ import { ActionForm } from "@/components/action-form";
 import { CopyButton } from "@/components/copy-button";
 import { GameFields } from "@/components/game-fields";
 import { PairsReveal } from "@/components/pairs-reveal";
+import { Switch } from "@/components/switch";
 import { WishList } from "@/components/wish-list";
 import { db } from "@/db/client";
 import { exclusions, games, players, wishes } from "@/db/schema";
@@ -19,6 +20,7 @@ import {
   removePlayer,
   resetAccess,
   runDraw,
+  setAllowMessageDelete,
   updateGame,
 } from "./actions";
 
@@ -261,6 +263,18 @@ export default async function AdminPage({ params }: PageProps<"/admin/[token]">)
             />
           </>
         )}
+      </section>
+
+      <section className="card">
+        <h2>Mensajes</h2>
+        <Switch
+          label="Permitir borrar mensajes"
+          checked={game.allowMessageDelete}
+          onChange={setAllowMessageDelete.bind(null, token)}
+        />
+        <p className="text-sm text-muted">
+          Cada jugador podrá borrar los mensajes que envió. Se borran para los dos.
+        </p>
       </section>
 
       <details className="card">

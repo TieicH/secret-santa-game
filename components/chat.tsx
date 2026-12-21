@@ -10,7 +10,7 @@ type Props = {
   submit: string;
   messages: ChatMessage[];
   send: (state: ActionState, form: FormData) => Promise<ActionState>;
-  remove: (state: ActionState, form: FormData) => Promise<ActionState>;
+  remove?: (state: ActionState, form: FormData) => Promise<ActionState>;
 };
 
 export function Chat({ title, hint, empty, otherName, submit, messages, send, remove }: Props) {
@@ -41,7 +41,7 @@ export function Chat({ title, hint, empty, otherName, submit, messages, send, re
                 >
                   {message.body}
                 </p>
-                {message.mine && (
+                {message.mine && remove && (
                   <ActionForm
                     action={remove}
                     submit="Borrar"

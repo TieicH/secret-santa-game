@@ -1,0 +1,1 @@
+ALTER TABLE "games" ADD COLUMN "allow_message_delete" boolean DEFAULT false NOT NULL;

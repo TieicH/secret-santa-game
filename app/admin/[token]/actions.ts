@@ -47,6 +47,13 @@ export async function updateGame(token: string, _: ActionState, form: FormData) 
   });
 }
 
+export async function setAllowMessageDelete(token: string, allowMessageDelete: boolean) {
+  return withGame(token, async (tx, game) => {
+    await tx.update(games).set({ allowMessageDelete }).where(eq(games.id, game.id));
+    return {};
+  });
+}
+
 export async function addPlayer(token: string, _: ActionState, form: FormData) {
   return withGame(token, async (tx, game) => {
     if (game.drawnAt) return { error: LOCKED };

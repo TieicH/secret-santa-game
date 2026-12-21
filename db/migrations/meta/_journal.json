@@ -15,6 +15,13 @@
       "when": 1797869039867,
       "tag": "0001_messages",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797876504861,
+      "tag": "0002_allow_message_delete",
+      "breakpoints": true
     }
   ]
 }

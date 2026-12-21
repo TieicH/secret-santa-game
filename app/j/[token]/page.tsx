@@ -115,7 +115,7 @@ export default async function PlayerPage({ params }: PageProps<"/j/[token]">) {
             submit={`Enviar a ${receiver.name}`}
             messages={chats.asGiver}
             send={sendMessage.bind(null, token, "giver")}
-            remove={removeMessage.bind(null, token, "giver")}
+            remove={game.allowMessageDelete ? removeMessage.bind(null, token, "giver") : undefined}
           />
         </Zone>
       ) : (
@@ -146,7 +146,7 @@ export default async function PlayerPage({ params }: PageProps<"/j/[token]">) {
             submit="Enviar a mi amigo secreto"
             messages={chats.asReceiver}
             send={sendMessage.bind(null, token, "receiver")}
-            remove={removeMessage.bind(null, token, "receiver")}
+            remove={game.allowMessageDelete ? removeMessage.bind(null, token, "receiver") : undefined}
           />
         )}
         <div className="flex flex-col gap-3">

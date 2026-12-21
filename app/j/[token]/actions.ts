@@ -4,7 +4,7 @@ import { and, count, eq, isNull } from "drizzle-orm";
 import { refresh } from "next/cache";
 import { cookies } from "next/headers";
 import { db } from "@/db/client";
-import { assignments, messages, players, wishes } from "@/db/schema";
+import { assignments, games, messages, players, wishes } from "@/db/schema";
 import type { ActionState, SpinResult } from "@/lib/action-state";
 import { getThreadId, type ChatRole } from "@/lib/chat";
 import { readText } from "@/lib/game-input";
@@ -131,6 +131,12 @@ export async function removeMessage(
 ): Promise<ActionState> {
   const access = await getPlayerAccess(token);
   if (access.status !== "granted") return { error: DENIED };
+
+  const [game] = await db
+    .select({ allowMessageDelete: games.allowMessageDelete })
+    .from(games)
+    .where(eq(games.id, access.player.gameId));
+  if (!game.allowMessageDelete) return { error: "Quien organiza desactivó borrar mensajes." };
 
   const threadId = await getThreadId(access.player.id, role);
   if (threadId) {
