@@ -1,0 +1,54 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-paper: #f3f6f1;
+  --color-card: #ffffff;
+  --color-ink: #17291f;
+  --color-muted: #56685d;
+  --color-line: #d5dfd5;
+  --color-pine: #1d5a3f;
+  --color-berry: #b3243a;
+  --font-sans: var(--font-body);
+  --font-display: var(--font-heading);
+}
+
+:root {
+  color-scheme: light;
+}
+
+@layer base {
+  body {
+    @apply bg-paper font-sans text-ink;
+  }
+  h1,
+  h2 {
+    @apply font-display text-balance;
+  }
+  h1 {
+    @apply text-4xl leading-tight;
+  }
+  h2 {
+    @apply text-2xl;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-pine;
+  }
+}
+
+@layer components {
+  .card {
+    @apply flex flex-col gap-4 rounded-xl border border-line bg-card p-5;
+  }
+  .btn {
+    @apply min-h-11 cursor-pointer rounded-lg bg-pine px-5 py-2 font-medium text-white hover:bg-ink disabled:opacity-60;
+  }
+  .btn-link {
+    @apply cursor-pointer text-left text-pine underline underline-offset-4 hover:text-ink disabled:opacity-60;
+  }
+  .field {
+    @apply flex min-w-0 flex-col gap-1 text-sm font-medium;
+  }
+  .field :is(input, select, textarea) {
+    @apply min-h-11 w-full rounded-lg border border-line bg-card px-3 py-2 text-base font-normal;
+  }
+}
