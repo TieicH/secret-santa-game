@@ -199,7 +199,7 @@ export default async function AdminPage({ params }: PageProps<"/admin/[token]">)
             <ActionForm
               action={cancelDraw.bind(null, token)}
               submit="Anular sorteo"
-              confirm="Se borran todos los resultados, incluso los que ya se vieron. Tendrás que sortear de nuevo."
+              confirm="Se borran todos los resultados, incluso los que ya se vieron, y los mensajes. Tendrás que sortear de nuevo."
               variant="link"
               className="flex flex-col items-start gap-3"
             />
@@ -235,7 +235,7 @@ export default async function AdminPage({ params }: PageProps<"/admin/[token]">)
         <ActionForm
           action={deleteGame.bind(null, token)}
           submit="Eliminar juego"
-          confirm="Se borran el juego, los jugadores, sus listas y el sorteo. Todos los links dejan de funcionar y no se puede deshacer."
+          confirm="Se borran el juego, los jugadores, sus listas, el sorteo y los mensajes. Todos los links dejan de funcionar y no se puede deshacer."
           variant="link"
           className="flex flex-col items-start gap-3"
         />

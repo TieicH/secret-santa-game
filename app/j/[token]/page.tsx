@@ -1,13 +1,16 @@
 import { and, asc, eq, ne } from "drizzle-orm";
 import { notFound } from "next/navigation";
 import { ActionForm } from "@/components/action-form";
+import { AutoRefresh } from "@/components/auto-refresh";
+import { Chat } from "@/components/chat";
 import { Wheel } from "@/components/wheel";
 import { WishList } from "@/components/wish-list";
 import { db } from "@/db/client";
 import { assignments, games, players, wishes } from "@/db/schema";
+import { getChat } from "@/lib/chat";
 import { formatDate, formatRange } from "@/lib/format";
 import { getPlayerAccess } from "@/lib/player-session";
-import { addWish, enter, removeWish, spin } from "./actions";
+import { addWish, enter, removeWish, sendMessage, spin } from "./actions";
 
 const wishesOf = (playerId: string) =>
   db.select().from(wishes).where(eq(wishes.playerId, playerId)).orderBy(asc(wishes.createdAt));
@@ -65,6 +68,10 @@ export default async function PlayerPage({ params }: PageProps<"/j/[token]">) {
 
   const myWishes = await wishesOf(player.id);
   const receiver = game.drawnAt && player.seenAt ? await getReceiver(player.id) : null;
+  const chats = receiver && {
+    asGiver: await getChat(player.id, "giver"),
+    asReceiver: await getChat(player.id, "receiver"),
+  };
   const wheelNames = game.drawnAt && !receiver ? await getOtherNames(player) : [];
 
   return (
@@ -103,6 +110,26 @@ export default async function PlayerPage({ params }: PageProps<"/j/[token]">) {
           </>
         )}
       </section>
+
+      {receiver && chats && (
+        <>
+          <AutoRefresh />
+          <Chat
+            title={`Escríbele a ${receiver.name}`}
+            hint="Te verá como “Tu amigo secreto”. No firmes ni des pistas."
+            otherName={receiver.name}
+            messages={chats.asGiver}
+            send={sendMessage.bind(null, token, "giver")}
+          />
+          <Chat
+            title="Tu amigo secreto"
+            hint="Habla con quien te regala, sin saber quién es."
+            otherName="Tu amigo secreto"
+            messages={chats.asReceiver}
+            send={sendMessage.bind(null, token, "receiver")}
+          />
+        </>
+      )}
 
       <section className="card">
         <h2>Mi lista de deseos</h2>

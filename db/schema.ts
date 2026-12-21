@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
 import {
+  boolean,
   check,
   date,
   index,
@@ -87,4 +88,18 @@ export const assignments = pgTable(
       .references(() => players.id, { onDelete: "cascade" }),
   },
   (t) => [check("assignments_not_self", sql`${t.giverId} <> ${t.receiverId}`)],
+);
+
+export const messages = pgTable(
+  "messages",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    giverId: uuid("giver_id")
+      .notNull()
+      .references(() => assignments.giverId, { onDelete: "cascade" }),
+    fromGiver: boolean("from_giver").notNull(),
+    body: text().notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("messages_thread").on(t.giverId, t.createdAt)],
 );

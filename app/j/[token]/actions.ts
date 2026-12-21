@@ -4,14 +4,16 @@ import { and, count, eq, isNull } from "drizzle-orm";
 import { refresh } from "next/cache";
 import { cookies } from "next/headers";
 import { db } from "@/db/client";
-import { assignments, players, wishes } from "@/db/schema";
+import { assignments, messages, players, wishes } from "@/db/schema";
 import type { ActionState, SpinResult } from "@/lib/action-state";
+import { getThreadId, type ChatRole } from "@/lib/chat";
 import { readText } from "@/lib/game-input";
 import { getPlayerAccess, sessionCookie } from "@/lib/player-session";
 import { createToken, hashToken } from "@/lib/tokens";
 
 const DENIED = "Este link ya no te da acceso. Pide uno nuevo a quien organiza.";
 const MAX_WISHES = 30;
+const MAX_MESSAGES = 500;
 
 export async function enter(token: string): Promise<ActionState> {
   const session = createToken();
@@ -91,6 +93,32 @@ export async function removeWish(
     .where(
       and(eq(wishes.id, readText(form, "wishId", 36)), eq(wishes.playerId, access.player.id)),
     );
+  refresh();
+  return {};
+}
+
+export async function sendMessage(
+  token: string,
+  role: ChatRole,
+  _: ActionState,
+  form: FormData,
+): Promise<ActionState> {
+  const access = await getPlayerAccess(token);
+  if (access.status !== "granted") return { error: DENIED };
+
+  const body = readText(form, "body", 500);
+  if (!body) return { error: "Escribe un mensaje." };
+
+  const threadId = await getThreadId(access.player.id, role);
+  if (!threadId) return { error: "El sorteo se anuló. Espera a que lo hagan de nuevo." };
+
+  const [{ total }] = await db
+    .select({ total: count() })
+    .from(messages)
+    .where(eq(messages.giverId, threadId));
+  if (total >= MAX_MESSAGES) return { error: "Este chat ya llegó a su límite de mensajes." };
+
+  await db.insert(messages).values({ giverId: threadId, fromGiver: role === "giver", body });
   refresh();
   return {};
 }
