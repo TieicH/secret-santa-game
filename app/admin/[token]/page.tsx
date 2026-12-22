@@ -117,9 +117,9 @@ export default async function AdminPage({ params }: PageProps<"/admin/[token]">)
                         >
                           Enviar por WhatsApp
                         </a>
-                        <CopyButton text={invite} label="Copiar link" />
                       </>
                     )}
+                    <CopyButton text={invite} label="Copiar link" />
                     {!drawn && (
                       <ActionForm
                         action={removePlayer.bind(null, token)}
