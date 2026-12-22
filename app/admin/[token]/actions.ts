@@ -5,8 +5,8 @@ import { alias } from "drizzle-orm/pg-core";
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { db } from "@/db/client";
-import { assignments, exclusions, games, players } from "@/db/schema";
-import type { ActionState, Pair } from "@/lib/action-state";
+import { assignments, exclusions, games, messages, players } from "@/db/schema";
+import type { ActionState, Pair, Thread } from "@/lib/action-state";
 import { draw } from "@/lib/draw";
 import { readGame, readText } from "@/lib/game-input";
 import { createToken } from "@/lib/tokens";
@@ -188,6 +188,31 @@ export async function getPairs(token: string): Promise<Pair[]> {
     .innerJoin(games, eq(games.id, giver.gameId))
     .where(eq(games.adminToken, token))
     .orderBy(asc(giver.name));
+}
+
+export async function getThreads(token: string): Promise<Thread[]> {
+  const giver = alias(players, "giver");
+  const receiver = alias(players, "receiver");
+  const rows = await db
+    .select({
+      giver: giver.name,
+      receiver: receiver.name,
+      id: messages.id,
+      body: messages.body,
+      fromGiver: messages.fromGiver,
+    })
+    .from(messages)
+    .innerJoin(assignments, eq(assignments.giverId, messages.giverId))
+    .innerJoin(giver, eq(giver.id, assignments.giverId))
+    .innerJoin(receiver, eq(receiver.id, assignments.receiverId))
+    .innerJoin(games, eq(games.id, giver.gameId))
+    .where(eq(games.adminToken, token))
+    .orderBy(asc(giver.name), asc(messages.createdAt));
+  return [...Map.groupBy(rows, (row) => row.giver).values()].map((thread) => ({
+    giver: thread[0].giver,
+    receiver: thread[0].receiver,
+    messages: thread.map(({ id, body, fromGiver }) => ({ id, body, fromGiver })),
+  }));
 }
 
 export async function deleteGame(token: string): Promise<ActionState> {

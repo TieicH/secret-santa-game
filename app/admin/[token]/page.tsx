@@ -2,6 +2,7 @@ import { asc, eq, inArray } from "drizzle-orm";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { ActionForm } from "@/components/action-form";
+import { ChatsReveal } from "@/components/chats-reveal";
 import { CopyButton } from "@/components/copy-button";
 import { GameFields } from "@/components/game-fields";
 import { PairsReveal } from "@/components/pairs-reveal";
@@ -16,6 +17,7 @@ import {
   cancelDraw,
   deleteGame,
   getPairs,
+  getThreads,
   removeExclusion,
   removePlayer,
   renamePlayer,
@@ -264,6 +266,7 @@ export default async function AdminPage({ params }: PageProps<"/admin/[token]">)
               Listo. Cada persona abre su link y gira la ruleta para descubrir a quién le regala.
             </p>
             <PairsReveal load={getPairs.bind(null, token)} />
+            <ChatsReveal load={getThreads.bind(null, token)} />
             <ActionForm
               action={cancelDraw.bind(null, token)}
               submit="Anular sorteo"

@@ -111,7 +111,7 @@ export default async function PlayerPage({ params }: PageProps<"/j/[token]">) {
           </div>
           <Chat
             title={`Chat con ${receiver.name}`}
-            hint={`${receiver.name} no sabe que eres tú: te ve como “Tu amigo secreto”. No firmes ni des pistas.`}
+            hint={`${receiver.name} no sabe que eres tú: te ve como “Tu amigo secreto”. No firmes ni des pistas. Quien organiza puede leer este chat.`}
             empty="Sin mensajes todavía. Puedes preguntarle por su talla o qué prefiere."
             otherName={receiver.name}
             submit={`Enviar a ${receiver.name}`}
@@ -142,7 +142,7 @@ export default async function PlayerPage({ params }: PageProps<"/j/[token]">) {
         {chats && (
           <Chat
             title="Chat con tu amigo secreto"
-            hint="Esta persona sí sabe quién eres. Tú descubrirás quién es el día de la entrega."
+            hint="Esta persona sí sabe quién eres. Tú descubrirás quién es el día de la entrega. Quien organiza puede leer este chat."
             empty="Sin mensajes todavía. Si te escribe, aparecerá aquí."
             otherName="tu amigo secreto"
             submit="Enviar a mi amigo secreto"
