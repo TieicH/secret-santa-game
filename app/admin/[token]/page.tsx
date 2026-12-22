@@ -22,6 +22,7 @@ import {
   resetAccess,
   runDraw,
   setAllowMessageDelete,
+  setAllowSharedLinks,
   updateGame,
 } from "./actions";
 
@@ -287,7 +288,16 @@ export default async function AdminPage({ params }: PageProps<"/admin/[token]">)
       </section>
 
       <section className="card">
-        <h2>Mensajes</h2>
+        <h2>Opciones</h2>
+        <Switch
+          label="Permitir abrir links en varios dispositivos"
+          checked={game.allowSharedLinks}
+          onChange={setAllowSharedLinks.bind(null, token)}
+        />
+        <p className="text-sm text-muted">
+          Cada link entrará en cualquier celular o compu, no solo en el primero donde se abrió.
+          Cualquiera que tenga un link podrá usarlo.
+        </p>
         <Switch
           label="Permitir borrar mensajes"
           checked={game.allowMessageDelete}

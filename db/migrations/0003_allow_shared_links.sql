@@ -1,0 +1,1 @@
+ALTER TABLE "games" ADD COLUMN "allow_shared_links" boolean DEFAULT false NOT NULL;

@@ -60,8 +60,10 @@ export default async function PlayerPage({ params }: PageProps<"/j/[token]">) {
       <>
         <h1>Hola, {player.name}</h1>
         <p>
-          Te invitaron a jugar amigo secreto en {game.name}. El link quedará asociado a este
-          dispositivo, así que entra desde el que vayas a usar siempre.
+          Te invitaron a jugar amigo secreto en {game.name}.{" "}
+          {game.allowSharedLinks
+            ? "Este link es solo tuyo: no lo compartas."
+            : "El link quedará asociado a este dispositivo, así que entra desde el que vayas a usar siempre."}
         </p>
         <LiveUpdates signal={0} poll={false} />
         <ActionForm action={enter.bind(null, token)} submit="Entrar" />

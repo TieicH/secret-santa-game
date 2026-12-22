@@ -22,6 +22,13 @@
       "when": 1797876504861,
       "tag": "0002_allow_message_delete",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797969647462,
+      "tag": "0003_allow_shared_links",
+      "breakpoints": true
     }
   ]
 }

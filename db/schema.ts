@@ -25,6 +25,7 @@ export const games = pgTable(
     adminToken: text("admin_token").notNull().unique(),
     drawnAt: timestamp("drawn_at", { withTimezone: true }),
     allowMessageDelete: boolean("allow_message_delete").notNull().default(false),
+    allowSharedLinks: boolean("allow_shared_links").notNull().default(false),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [check("games_amounts", sql`${t.minAmount} >= 0 and ${t.maxAmount} >= ${t.minAmount}`)],
